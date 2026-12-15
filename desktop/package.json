@@ -1,14 +1,15 @@
 {
   "name": "teta-rester",
   "productName": "TETA Rester",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Eye, posture and movement breaks for people who sit at a computer all day.",
   "author": "TETA",
   "license": "UNLICENSED",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder --publish never"
+    "dist": "electron-builder --publish never",
+    "dist:store": "electron-builder --win appx --publish never"
   },
   "dependencies": {
     "electron-updater": "^6.3.0"
@@ -20,12 +21,83 @@
   "build": {
     "appId": "au.teta.rester",
     "productName": "TETA Rester",
-    "publish": [{ "provider": "github", "owner": "ob41di", "repo": "tetarester" }],
-    "files": ["main.js", "preload.js", "popup-preload.js", "overlay.html", "toast.html", "ui/**", "build/icon.png", "build/tray*.png"],
-    "directories": { "output": "dist", "buildResources": "build" },
-    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }], "icon": "build/icon.png" },
-    "nsis": { "oneClick": true, "perMachine": false, "runAfterFinish": true, "artifactName": "TETA-Rester-Setup.${ext}" },
-    "mac": { "target": [{ "target": "dmg", "arch": ["universal"] }, { "target": "zip", "arch": ["universal"] }], "icon": "build/icon.png", "category": "public.app-category.healthcare-fitness", "artifactName": "TETA-Rester-mac.${ext}" },
-    "linux": { "target": ["AppImage"], "category": "Utility", "artifactName": "TETA-Rester-${version}.${ext}" }
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "ob41di",
+        "repo": "tetarester"
+      }
+    ],
+    "files": [
+      "main.js",
+      "preload.js",
+      "popup-preload.js",
+      "overlay.html",
+      "toast.html",
+      "ui/**",
+      "build/icon.png",
+      "build/tray*.png"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "runAfterFinish": true,
+      "artifactName": "TETA-Rester-Setup.${ext}"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "category": "public.app-category.healthcare-fitness",
+      "artifactName": "TETA-Rester-mac.${ext}"
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Utility",
+      "artifactName": "TETA-Rester-${version}.${ext}"
+    },
+    "appx": {
+      "identityName": "TetabyAliObaidi.TETARester",
+      "publisher": "CN=73EBA0A8-755C-4231-B8BA-7920217A1E5E",
+      "publisherDisplayName": "Teta by Ali Obaidi",
+      "displayName": "TETA Rester",
+      "applicationId": "TETARester",
+      "backgroundColor": "#0d1a1e",
+      "languages": [
+        "en-AU",
+        "en-US"
+      ],
+      "customExtensionsPath": "build/appx-extensions.xml",
+      "artifactName": "TETA-Rester-Store-${version}.${ext}"
+    }
   }
 }

@@ -2,6 +2,7 @@
 const { app, BrowserWindow, Tray, Menu, ipcMain, screen, powerMonitor, nativeImage, globalShortcut, shell } = require('electron');
 const path = require('path');
 const fs = require('fs');
+const os = require('os');
 let autoUpdater = null;
 try { ({ autoUpdater } = require('electron-updater')); } catch (e) { /* not installed in dev */ }
 
@@ -9,6 +10,7 @@ if (!app.requestSingleInstanceLock()) { app.quit(); process.exit(0); }
 if (process.platform === 'win32') app.setAppUserModelId('au.teta.rester');
 
 const isMac = process.platform === 'darwin';
+const isStore = !!process.windowsStore;   // Microsoft Store (MSIX) build: the Store handles updates and start-up
 const ICON = path.join(__dirname, 'build', 'icon.png');
 const TRAY_ICON = path.join(__dirname, 'build', isMac ? 'trayTemplate.png' : 'tray.png');
 const POPUP_PRELOAD = path.join(__dirname, 'popup-preload.js');
@@ -18,7 +20,8 @@ let quitting = false, locked = false, toldAboutTray = false, status = {}, menuKe
 let updState = { state: 'idle' }, autoCheck = true, updTimer = null, firstCheckDone = false;
 
 const startedHidden = () =>
-  process.argv.includes('--hidden') || (isMac && app.getLoginItemSettings().wasOpenedAtLogin);
+  process.argv.includes('--hidden') || (isMac && app.getLoginItemSettings().wasOpenedAtLogin) ||
+  (isStore && os.uptime() < 240);   // Store start-up task passes no arguments, so treat a launch just after sign-in as a start-up launch
 
 /* ---------------- main window ---------------- */
 function createWindow() {
@@ -183,6 +186,7 @@ function releaseUrl() {
 }
 const shortErr = e => String((e && e.message) || e).split('\n')[0];
 function setupUpdater() {
+  if (isStore) { sendUpd({ state: 'store' }); return; }
   if (!autoUpdater || !app.isPackaged) return;
   autoUpdater.autoDownload = !isMac;          // Mac apps must be signed to self-install; offer a download instead
   autoUpdater.autoInstallOnAppQuit = true;
@@ -202,6 +206,7 @@ function setupUpdater() {
   autoUpdater.on('error', e => sendUpd({ state: 'error', message: shortErr(e) }));
 }
 function checkUpdates() {
+  if (isStore) { sendUpd({ state: 'store' }); return; }
   if (!app.isPackaged || !autoUpdater) { sendUpd({ state: 'dev' }); return; }
   if (updState.state === 'ready' || updState.state === 'downloading') { sendUpd(updState); return; }
   autoUpdater.checkForUpdates().catch(e => sendUpd({ state: 'error', message: shortErr(e) }));
@@ -247,7 +252,7 @@ ipcMain.on('update:auto', (_e, on) => { autoCheck = !!on; scheduleChecks(); });
 ipcMain.on('status', (_e, s) => { status = s || {}; updateMenu(false); });
 ipcMain.on('win:show', () => showWin());
 ipcMain.on('login-item', (_e, on) => {
-  if (!app.isPackaged) return;   // don't register the dev build to start at login
+  if (!app.isPackaged || isStore) return;   // dev build: don't register; Store build: Windows' startup task handles it
   app.setLoginItemSettings({ openAtLogin: !!on, openAsHidden: true, args: ['--hidden'] });
 });
 

@@ -302,7 +302,7 @@ footer{max-width:1180px;margin:auto;padding:0 clamp(12px,2vw,24px) 24px;color:va
 
       <h3>App</h3>
       <div>
-        <label class="toggle"><span><span id="launchLabel">Start with Windows</span><small>Rester opens quietly in the background when you sign in.</small></span><input type="checkbox" name="launchAtLogin"></label>
+        <label class="toggle"><span><span id="launchLabel">Start with Windows</span><small id="launchNote">Rester opens quietly in the background when you sign in.</small></span><input type="checkbox" name="launchAtLogin"></label>
         <label class="toggle"><span>Show icon in the tray<small id="trayNote">Quick controls and a countdown next to the clock. If hidden, open Rester again from the Start menu.</small></span><input type="checkbox" name="trayIcon"></label>
         <label class="toggle"><span>Smart pause<small>Pauses your timers when you lock the screen or step away for 3 minutes. Time away counts as a break.</small></span><input type="checkbox" name="smartPause"></label>
         <label class="toggle"><span>5-click escape<small>Working on something important? Click anywhere 5 times quickly to lift the dimmer and skip that break.</small></span><input type="checkbox" name="quickEscape"></label>
@@ -886,6 +886,7 @@ function setUpd(s) {
     case 'ready': btn.textContent = '↻ Restart and update'; btn.className = 'btn primary'; txt.textContent = 'Version' + v + ' is ready. Restarting takes a few seconds and keeps your settings.'; return;
     case 'mac-available': btn.textContent = '⬇ Download version' + v; btn.className = 'btn primary'; txt.textContent = 'Open the download, then drag Rester into Applications to replace the old one. Your settings are kept.'; return;
     case 'error': btn.textContent = '⟳ Try again'; txt.textContent = "Couldn't check for updates. Check your internet connection and try again."; break;
+    case 'store': btn.disabled = true; btn.textContent = 'Updated by the Microsoft Store'; txt.textContent = 'The Microsoft Store keeps Rester up to date by itself.'; $('#launchNote') && ($('#launchNote').textContent = 'Turn this on or off in Windows Settings → Apps → Startup.'); break;
     case 'dev': btn.textContent = '⟳ Update to latest version'; txt.textContent = 'Updates work in the installed app, not when running from source.'; break;
     default: btn.textContent = '⟳ Update to latest version'; txt.textContent = 'Check for the newest version.';
   }
