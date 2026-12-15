@@ -114,8 +114,8 @@ section{scroll-margin-top:80px}
 
 /* eye-break scroll demo */
 .demo{height:260vh;position:relative}
-.demo .stick{position:sticky;top:0;height:100vh;display:grid;place-items:center;overflow:hidden}
-.demo .screen{position:relative;width:min(980px,100% - 40px);aspect-ratio:16/9;max-height:76vh;border-radius:22px;border:1px solid var(--line);overflow:hidden;background:#0f1f24}
+.demo .stick{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,2.4vh,28px);padding:clamp(76px,10vh,96px) 0 clamp(14px,2.5vh,28px);overflow:hidden}
+.demo .screen{position:relative;flex:0 0 auto;width:min(980px,100% - 40px,(100vh - 330px) * 16 / 9);min-width:min(300px,100% - 40px);aspect-ratio:16/9;border-radius:22px;border:1px solid var(--line);overflow:hidden;background:#0f1f24}
 .fake-doc{position:absolute;inset:0;padding:clamp(18px,3vw,40px);display:grid;grid-template-columns:200px 1fr;gap:24px}
 .fake-doc .side{display:grid;gap:10px;align-content:start}
 .fake-doc .side i,.fake-doc .main i{display:block;height:12px;border-radius:6px;background:#1b343b}
@@ -131,10 +131,10 @@ section{scroll-margin-top:80px}
 .dim .ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
 .dim .ring circle{fill:none;stroke-width:6}
 .dim .ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(28px,3.4vw,42px);font-variant-numeric:tabular-nums}
-.demo-cap{position:absolute;top:clamp(70px,9vh,110px);left:0;right:0;text-align:center;padding:0 20px}
-.demo-cap h2{font-size:clamp(26px,3.4vw,40px)}
+.demo-cap{position:relative;text-align:center;padding:0 20px;flex:0 0 auto}
+.demo-cap h2{font-size:clamp(22px,min(3.4vw,4.6vh),40px)}
 .demo-cap p{color:var(--muted);margin-top:8px}
-.demo-hint{position:absolute;bottom:22px;left:0;right:0;text-align:center;font-size:13px;color:var(--muted)}
+.demo-hint{text-align:center;font-size:13px;color:var(--muted);padding:0 20px;flex:0 0 auto}
 
 /* features */
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
@@ -246,14 +246,14 @@ footer{width:var(--wrap);margin:0 auto;padding:10px 0 40px;display:flex;justify-
   <!-- EYE BREAK DEMO -->
   <section class="demo" id="demo" aria-label="What an eye break looks like">
     <div class="stick">
-      <div class="demo-cap" id="demoCap"><div class="kicker">See it in action</div><h2 style="margin-top:10px">Every 20 minutes, your screens take a breath</h2><p>Keep scrolling to watch an eye break happen.</p></div>
+      <div class="demo-cap" id="demoCap"><div class="kicker">See it in action</div><h2 style="margin-top:10px">Every 20 minutes, your screens take a breath</h2><p>Scroll to count the break down.</p></div>
       <div class="screen">
         <div class="fake-doc" aria-hidden="true">
           <div class="side"><i style="width:70%"></i><i></i><i style="width:85%"></i><i style="width:60%"></i><i style="width:90%"></i><i style="width:50%"></i></div>
           <div class="main"><i class="h"></i><i></i><i style="width:92%"></i><i style="width:78%"></i><div class="card"></div><i style="width:88%"></i><i style="width:64%"></i></div>
         </div>
-        <div class="dim" id="dim">
-          <div class="in" id="dimIn">
+        <div class="dim" id="dim" style="opacity:.9">
+          <div class="in" id="dimIn" style="opacity:1;transform:none">
             <div class="kicker">Eye break</div>
             <h3>Look 6 metres away</h3>
             <p>Rest your eyes on a window or the far wall.</p>
@@ -415,14 +415,12 @@ function onScroll() {
   $('#top').classList.toggle('scrolled', scrollY > 10);
   const r = demo.getBoundingClientRect(), span = r.height - innerHeight;
   const p = Math.min(1, Math.max(0, -r.top / span));            // 0 → 1 through the demo
-  const fade = Math.min(1, Math.max(0, (p - .12) / .25));       // dim in
-  dim.style.opacity = (fade * .9).toFixed(3);
-  dimIn.style.opacity = Math.min(1, Math.max(0, (p - .3) / .15));
-  dimIn.style.transform = `translateY(${(1 - Math.min(1, Math.max(0, (p - .3) / .15))) * 16}px)`;
-  cap.style.opacity = 1 - fade;
-  const t = Math.min(1, Math.max(0, (p - .4) / .5));             // countdown
+  const t = Math.min(1, p / .75);                                 // countdown 20 → 0
   num.textContent = Math.max(0, Math.ceil(20 * (1 - t)));
   arc.style.strokeDashoffset = AC * t;
+  const lift = Math.min(1, Math.max(0, (p - .78) / .17));         // then the break lifts
+  dim.style.opacity = (.9 * (1 - lift)).toFixed(3);
+  dimIn.style.opacity = 1 - lift;
 }
 addEventListener('scroll', onScroll, {passive:true}); addEventListener('resize', onScroll); onScroll();
 
