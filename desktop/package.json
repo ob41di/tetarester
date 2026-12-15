@@ -1,16 +1,13 @@
 {
   "name": "teta-rester",
   "productName": "TETA Rester",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Eye, posture and movement breaks for people who sit at a computer all day.",
   "author": "TETA",
   "license": "UNLICENSED",
   "main": "main.js",
   "scripts": {
-    "sync": "node -e \"require('fs').cpSync('../web','app',{recursive:true})\"",
-    "prestart": "npm run sync",
     "start": "electron .",
-    "predist": "npm run sync",
     "dist": "electron-builder --publish never"
   },
   "dependencies": {
@@ -23,11 +20,12 @@
   "build": {
     "appId": "au.teta.rester",
     "productName": "TETA Rester",
-    "files": ["main.js", "preload.js", "popup-preload.js", "overlay.html", "toast.html", "app/**", "build/icon.png", "build/tray*.png"],
+    "publish": [{ "provider": "github", "owner": "ob41di", "repo": "tetarester" }],
+    "files": ["main.js", "preload.js", "popup-preload.js", "overlay.html", "toast.html", "ui/**", "build/icon.png", "build/tray*.png"],
     "directories": { "output": "dist", "buildResources": "build" },
     "win": { "target": [{ "target": "nsis", "arch": ["x64"] }], "icon": "build/icon.png" },
-    "nsis": { "oneClick": true, "perMachine": false, "runAfterFinish": true, "artifactName": "TETA-Rester-Setup-${version}.${ext}" },
-    "mac": { "target": [{ "target": "dmg", "arch": ["universal"] }, { "target": "zip", "arch": ["universal"] }], "icon": "build/icon.png", "category": "public.app-category.healthcare-fitness", "artifactName": "TETA-Rester-${version}-mac.${ext}" },
+    "nsis": { "oneClick": true, "perMachine": false, "runAfterFinish": true, "artifactName": "TETA-Rester-Setup.${ext}" },
+    "mac": { "target": [{ "target": "dmg", "arch": ["universal"] }, { "target": "zip", "arch": ["universal"] }], "icon": "build/icon.png", "category": "public.app-category.healthcare-fitness", "artifactName": "TETA-Rester-mac.${ext}" },
     "linux": { "target": ["AppImage"], "category": "Utility", "artifactName": "TETA-Rester-${version}.${ext}" }
   }
 }

@@ -22,8 +22,10 @@ const startedHidden = () =>
 
 /* ---------------- main window ---------------- */
 function createWindow() {
+  const wa = screen.getPrimaryDisplay().workAreaSize;     // fit the window to this screen
   win = new BrowserWindow({
-    width: 1120, height: 880, minWidth: 380, minHeight: 560, show: false,
+    width: Math.min(1240, Math.round(wa.width * 0.82)), height: Math.min(960, Math.round(wa.height * 0.9)),
+    minWidth: 420, minHeight: 520, center: true, show: false,
     title: 'TETA Rester', icon: ICON, backgroundColor: '#0d1a1e', autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -32,7 +34,7 @@ function createWindow() {
       autoplayPolicy: 'no-user-gesture-required'
     }
   });
-  win.loadFile(path.join(__dirname, 'app', 'index.html'));
+  win.loadFile(path.join(__dirname, 'ui', 'index.html'));
   win.once('ready-to-show', () => { if (!startedHidden()) showWin(); });
   win.on('close', e => {
     if (quitting) return;

@@ -23,6 +23,11 @@ button{font:inherit;font-weight:600;border-radius:999px;padding:10px 18px;border
 button:hover{border-color:#356068}
 button.primary{background:#5fe0b6;color:#08201a;border-color:transparent;box-shadow:0 4px 0 #2c8f6f}
 .hint{font-size:13px;color:#5f7a76;margin-top:6px}
+.dots{position:fixed;left:50%;bottom:48px;transform:translateX(-50%);display:flex;gap:10px;opacity:0;transition:opacity .25s}
+.dots.on{opacity:1}
+.dots i{width:12px;height:12px;border-radius:50%;background:rgba(231,242,239,.18);transition:background .15s,transform .15s}
+.dots i.f{background:#5fe0b6;transform:scale(1.15)}
+.esc-hint{font-size:13px;color:#5f7a76}
 [hidden]{display:none!important}
 </style></head>
 <body>
@@ -42,8 +47,10 @@ button.primary{background:#5fe0b6;color:#08201a;border-color:transparent;box-sha
       <button id="done" class="primary">I'm back</button>
     </div>
     <div class="hint" id="hint">Esc snoozes</div>
+    <div class="esc-hint" id="escHint" hidden>Busy? Click anywhere 5 times to lift the dimmer.</div>
   </div>
 </div>
+<div class="dots" id="dots"><i></i><i></i><i></i><i></i><i></i></div>
 <script>
 const $ = s => document.querySelector(s);
 let D = null, ended = false;
@@ -58,6 +65,7 @@ window.popup.onData(d => {
   $('#extra').textContent = d.extra || ''; $('#extra').hidden = !d.extra;
   $('#skip').hidden = !d.canSkip; $('#snooze').hidden = !d.canSnooze; $('#hint').hidden = !d.canSnooze;
   $('#done').hidden = d.kind !== 'move';
+  $('#escHint').hidden = !d.quickEscape;
   tick(); setInterval(tick, 250);
 });
 function tick() {
@@ -69,6 +77,16 @@ function tick() {
 $('#snooze').onclick = () => end('snooze');
 $('#skip').onclick = () => end('skip');
 $('#done').onclick = () => end('done');
+// 5-click escape: five clicks anywhere (on any screen) within 3 seconds lifts the dimmer
+let clicks = [], dotsTimer = null;
+document.addEventListener('mousedown', e => {
+  if (!D || !D.quickEscape || e.target.closest('button')) return;
+  const now = Date.now(); clicks = clicks.filter(t => now - t < 3000); clicks.push(now);
+  document.querySelectorAll('#dots i').forEach((el, i) => el.classList.toggle('f', i < clicks.length));
+  $('#dots').classList.add('on'); clearTimeout(dotsTimer);
+  dotsTimer = setTimeout(() => { $('#dots').classList.remove('on'); clicks = []; }, 3000);
+  if (clicks.length >= 5) end('skip');
+});
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && D && D.canSnooze) end('snooze'); });
 </script>
 </body></html>
