@@ -46,7 +46,7 @@ const report = () => requestAnimationFrame(() => { const r = wrap.getBoundingCli
 
 window.popup.onData(d => {
   if (d.kind === 'water') {
-    wrap.innerHTML = `<button class="bottle" id="b" aria-label="Log a glass of water">${BOTTLE}</button>`;
+    wrap.innerHTML = `<button class="bottle" id="b" aria-label="Log a sip of water">${BOTTLE}</button>`;
     const b = document.getElementById('b');
     b.onclick = () => { if (b.classList.contains('done')) return; b.classList.add('done'); setTimeout(() => window.popup.click('water'), 700); };
     report(); return;

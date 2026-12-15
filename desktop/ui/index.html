@@ -224,7 +224,7 @@ footer{max-width:1180px;margin:auto;padding:0 clamp(12px,2vw,24px) 24px;color:va
       <div class="bar"><i id="waterBar"></i></div>
       <div class="row">
         <span><b id="waterNow">0</b> <span class="muted">of <span id="waterGoal">2000</span> ml</span></span>
-        <span class="controls"><button class="btn ghost" id="waterUndo">Undo</button><button class="btn primary" id="waterAdd">+ 250 ml glass</button></span>
+        <span class="controls"><button class="btn ghost" id="waterUndo">Undo</button><button class="btn primary" id="waterAdd">+ 1 sip</button></span>
       </div>
     </article>
     <article class="card">
@@ -286,7 +286,7 @@ footer{max-width:1180px;margin:auto;padding:0 clamp(12px,2vw,24px) 24px;color:va
       <div class="grid3">
         <label class="field"><span>Move every (min)</span><input name="move" type="number" min="10" max="120"></label>
         <label class="field"><span>Movement break length</span><select name="moveSecs"><option value="0" id="moveAuto">Auto</option><option value="60">1 min</option><option value="90">1½ min</option><option value="120">2 min</option><option value="180">3 min</option><option value="300">5 min</option></select></label>
-        <label class="field"><span>Water bottle nudge</span><select name="waterEvery"><option value="0">Off</option><option value="15">Every 15 min</option><option value="30">Every 30 min</option><option value="45">Every 45 min</option><option value="60">Every hour</option></select></label>
+        <label class="field"><span>Sip reminder</span><select name="waterEvery"><option value="0">Off</option><option value="15">If no sip in 15 min</option><option value="30">If no sip in 30 min</option><option value="45">If no sip in 45 min</option><option value="60">If no sip in an hour</option></select></label>
       </div>
       <div class="grid3">
         <label class="field" style="grid-column:span 2"><span>During eye breaks the screen</span><select name="dim"><option value="dim">dims to 10% brightness</option><option value="black">goes black</option></select></label>
@@ -295,8 +295,7 @@ footer{max-width:1180px;margin:auto;padding:0 clamp(12px,2vw,24px) 24px;color:va
 
       <h3>Notifications</h3>
       <div>
-        <label class="toggle"><span>Notifications<small>Small pop-ups for posture checks, heads-ups and water. Eye and movement breaks still dim the screen.</small></span><input type="checkbox" name="notify"></label>
-        <label class="toggle"><span>10-second heads-up<small>A gentle warning before eye and movement breaks, so you can finish your sentence or snooze.</small></span><input type="checkbox" name="headsUp"></label>
+        <label class="toggle"><span>Notifications<small>Small pop-ups for posture checks and water sips. Eye and movement breaks dim the screen straight away.</small></span><input type="checkbox" name="notify"></label>
         <label class="toggle"><span>Chime at the start and end of breaks</span><input type="checkbox" name="sound"></label>
       </div>
 
@@ -386,7 +385,7 @@ const AGES = [{id:'18-29',label:'18–29'},{id:'30-44',label:'30–44'},{id:'45-
 const DESKS = [{id:'sit',label:'Sitting desk'},{id:'stand',label:'Sit-stand desk'}];
 const FOCUS = [{id:'neck',label:'Neck & shoulders'},{id:'wrists',label:'Wrists & hands'},{id:'back',label:'Lower back'},{id:'eyes',label:'Tired or dry eyes'}];
 const DAYS = [{id:'1',label:'Mon'},{id:'2',label:'Tue'},{id:'3',label:'Wed'},{id:'4',label:'Thu'},{id:'5',label:'Fri'},{id:'6',label:'Sat'},{id:'0',label:'Sun'}];
-const DEFAULTS = {posture:10, eye:20, move:30, eyeSecs:20, dim:'dim', sound:true, headsUp:true, strict:false, notify:true, smartPause:true, quickEscape:true, launchAtLogin:true, autoUpdate:true, trayIcon:true, moveSecs:0, waterGoal:0, waterEvery:15,
+const DEFAULTS = {posture:10, eye:20, move:30, eyeSecs:20, dim:'dim', sound:true, headsUp:true, strict:false, notify:true, smartPause:true, quickEscape:true, launchAtLogin:true, autoUpdate:true, trayIcon:true, moveSecs:0, waterGoal:0, waterEvery:30,
   hours:{on:false, start:'08:30', end:'17:30', days:[1,2,3,4,5]}};
 const ORDER = ['move','eye','posture'];
 const TYPES = {
@@ -424,13 +423,13 @@ const POSTURE_FOCUS = {neck:'Gently tuck your chin and hold for 3 seconds.', wri
 
 /* ---------- state ---------- */
 let S = {...DEFAULTS, ...store.get('settings', {})};
+if (!S.sipV) { if (S.waterEvery === 15) S.waterEvery = 30; S.sipV = 1; } // water is now logged in sips
 S.hours = {...DEFAULTS.hours, ...(S.hours || {})};
 let P = store.get('profile', null);
 const st = {active:0, last:Date.now(), paused:false, pausedUntil:0, focusUntil:0, inBreak:null, idle:false, idleSince:0, next:{},
-  toastTimer:null, moveCount:0, sysIdle:99, warnedKey:'', deferStart:0, snoozedOnce:false, nextBottle:0, wasInHours:true};
+  toastTimer:null, moveCount:0, sysIdle:99, warnedKey:'', deferStart:0, snoozedOnce:false, lastSip:0, wasInHours:true};
 const resetNext = types => types.forEach(t => st.next[t] = st.active + S[t] * 60);
 resetNext(ORDER);
-st.nextBottle = S.waterEvery * 60;
 
 const dkey = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
 const today = () => dkey(new Date());
@@ -462,6 +461,9 @@ const autoMoveSecs = () => older() ? 120 : 90;
 const moveSecs = () => S.moveSecs || autoMoveSecs();
 const autoWater = () => P && P.weight ? Math.min(3500, Math.max(1500, Math.round(P.weight * 33 / 50) * 50)) : 2000;
 const waterGoal = () => S.waterGoal || autoWater();
+const SIP = 25; // ml in an average sip
+const sips = ml => Math.ceil(ml / SIP);
+function logSip(n = 1) { T.water = Math.max(0, T.water + n * SIP); if (n > 0) st.lastSip = st.active; saveStats(); }
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const fmtMin = s => { const m = s / 60; return m === 1.5 ? '1½ min' : (Number.isInteger(m) ? m + ' min' : m.toFixed(1) + ' min'); };
 const focusNames = () => P.focus.map(f => FOCUS.find(x => x.id === f).label.toLowerCase()).join(', ');
@@ -471,12 +473,11 @@ function planItems() {
   if (!P) return [];
   const L = [];
   L.push(`<b>Every ${S.posture} min:</b> a quiet posture nudge in the corner. It won't interrupt you.`);
-  L.push(`<b>Every ${S.eye} min:</b> every screen ${S.dim === 'black' ? 'goes black' : 'dims to 10%'} for ${S.eyeSecs} seconds while you rest your eyes${older() || P.focus.includes('eyes') ? ', with extra blinking exercises' : ''}.`);
+  L.push(`<b>Every ${S.eye} min:</b> every screen ${S.dim === 'black' ? 'goes black' : 'dims to 10%'} for ${S.eyeSecs} seconds while you rest your eyes and take 3 deep breaths${older() || P.focus.includes('eyes') ? ', with extra blinking exercises' : ''}.`);
   L.push(`<b>Every ${S.move} min:</b> a ${fmtMin(moveSecs())} movement break${P.age === '60+' ? ' with gentle, joint-friendly moves' : ' matched to your age group'}${P.focus.length ? `, with extra focus on ${focusNames()}` : ''}.`);
   const wsrc = S.waterGoal ? 'your own goal' : P.weight ? 'based on ' + P.weight + ' kg' : 'a general guide';
-  L.push(`<b>Water:</b> about ${(waterGoal()/1000).toFixed(1)} L across the day (${Math.round(waterGoal()/250)} glasses), ${wsrc}${S.waterEvery ? `. A little water bottle pops up every ${S.waterEvery} min; tap it to log a glass` : ''}.`);
+  L.push(`<b>Water:</b> about ${(waterGoal()/1000).toFixed(1)} L across the day (about ${sips(waterGoal())} sips), ${wsrc}${S.waterEvery ? `. If you haven't logged a sip in ${S.waterEvery} min, a little water bottle pops up; tap it to log one` : ''}.`);
   if (P.desk === 'stand') L.push('<b>Sit-stand desk:</b> every second movement break also asks you to switch between sitting and standing.');
-  if (S.headsUp) L.push('<b>10-second heads-up</b> before each eye and movement break, so nothing ambushes you mid-sentence.');
   if (S.hours.on) L.push(`<b>Work hours:</b> ${S.hours.start}–${S.hours.end}, ${DAYS.filter(d => S.hours.days.includes(+d.id)).map(d => d.label).join(', ')}.`);
   return L;
 }
@@ -522,7 +523,7 @@ function setAway(away, since) {
   if (away && !st.idle) { st.idle = true; st.idleSince = since || Date.now(); }
   else if (!away && st.idle) {
     st.idle = false;
-    if (Date.now() - st.idleSince >= 5 * 60e3 && !st.inBreak) { resetNext(ORDER); nudge('Welcome back', 'Your time away counted as a break, so your timers have restarted.', [], 6000, 'info'); }
+    if (Date.now() - st.idleSince >= 5 * 60e3 && !st.inBreak) { resetNext(ORDER); nudge('Welcome back', 'Your time away counted as a break, so your timers have restarted.', [], 5000, 'info'); }
   }
 }
 /* ---------- pop-ups (small, non-blocking) ---------- */
@@ -531,10 +532,10 @@ const KIND_ICON = {posture:TYPES.posture.icon, eye:TYPES.eye.icon, move:TYPES.mo
   water:'<svg viewBox="0 0 24 24" fill="none" stroke="#7cc8ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11Z"/></svg>',
   info:'<svg viewBox="0 0 24 24" fill="none" stroke="#5fe0b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>'};
 KIND_ICON.update = KIND_ICON.info;
-function nudge(title, text, actions = [], ms = 8000, kind = 'info') {
+function nudge(title, text, actions = [], ms = 6000, kind = 'info') {
   if (S.notify) R.toast({title, text, actions, ms, kind});
 }
-function message(title, text, ms = 5000) { if (!document.hasFocus()) R.toast({title, text, actions:[], ms, kind:'info'}); else showToast(title, text, [], ms, 'info'); }
+function message(title, text, ms = 4000) { if (!document.hasFocus()) R.toast({title, text, actions:[], ms, kind:'info'}); else showToast(title, text, [], ms, 'info'); }
 function showToast(title, text, actions, ms, kind = 'info') {
   const el = $('#toast'); el.style.setProperty('--c', KIND_COLOR[kind] || KIND_COLOR.info);
   $('#toastIco').innerHTML = KIND_ICON[kind] || KIND_ICON.info;
@@ -548,12 +549,12 @@ function showToast(title, text, actions, ms, kind = 'info') {
 function hideToast() { $('#toast').hidden = true; }
 $('#toastX').onclick = hideToast;
 function hideNudge() { hideToast(); R.hideToast(); }
-function waterNudge() { if (S.notify) R.toast({kind:'water', ms:9000}); }
+function waterNudge() { if (S.notify) R.toast({kind:'water', ms:7000}); }
 function soonTypes(win) { return ORDER.filter(t => st.next[t] - st.active <= win); }
 function handleAction(id) {
   if (id === 'snooze5') { soonTypes(70).forEach(t => st.next[t] = st.active + 300); T.snoozed++; saveStats(); }
   else if (id === 'start-now') { triggerBreak(soonTypes(70).length ? soonTypes(70) : ['eye']); }
-  else if (id === 'water') { T.water += 250; saveStats(); }
+  else if (id === 'water') { logSip(); }
   render();
 }
 
@@ -569,13 +570,14 @@ function triggerBreak(types, reason) {
   } else if (has('eye')) {
     const e = pickEye(), secs = S.eyeSecs;
     st.inBreak = {kind:'eye', types:types.slice(), ends:Date.now() + secs * 1000, total:secs};
-    showBreak({kicker:'Eye break', title:e.t, text:e.d, extra:has('posture') ? 'Before you go back: ' + postureCue() : ''});
-  } else if (has('posture')) {
-    nudge('Posture check', postureCue(), [], 12000, 'posture');
-    T.posture++; markDay(); saveStats(); renderWeek();
-    resetNext(['posture']);
-  }
+    showBreak({kicker:'Eye break', title:e.t, text:e.d, extra:'While you wait, take 3 slow, deep breaths.'});
+  } else if (has('posture')) postureNudge();
   render();
+}
+function postureNudge() {
+  nudge('Posture check', postureCue(), [], 5000, 'posture');
+  T.posture++; markDay(); saveStats(); renderWeek();
+  resetNext(['posture']);
 }
 function showBreak(d) {
   const b = st.inBreak;
@@ -592,6 +594,7 @@ function endBreak(how) {
   if (how === 'snooze') { b.types.forEach(t => st.next[t] = st.active + 120); T.snoozed++; st.snoozedOnce = true; }
   else {
     resetNext(b.types); st.snoozedOnce = false;
+    if (st.next.posture - st.active <= 60) resetNext(['posture']); // you just had a break
     if (how === 'skip') T.skipped++;
     else { T.breaks++; if (b.types.includes('posture')) T.posture++; chime(false); }
   }
@@ -635,35 +638,15 @@ function tick() {
   const running = P && !st.paused && !focusing && !st.idle && hours;
   if (running) {
     st.active += dt; T.active += dt;
-    // heads-up before blocking breaks
-    if (S.headsUp) {
-      const soon = ['move','eye'].filter(t => { const l = st.next[t] - st.active; return l > 0 && l <= 10; });
-      if (soon.length) {
-        const key = soon[0] + ':' + Math.round(st.next[soon[0]]);
-        if (st.warnedKey !== key) {
-          st.warnedKey = key;
-          const mv = soon.includes('move');
-          nudge((mv ? 'Movement' : 'Eye') + ' break in 10 seconds', mv ? 'Finish what you are doing and get ready to stand up.' : 'Finish your sentence and get ready to look away.',
-            [{id:'snooze5', label:'Snooze 5 min'}, {id:'start-now', label:'Start now', primary:true}], 10000, mv ? 'move' : 'eye');
-        }
-      }
-    }
-    const due = ORDER.filter(t => st.next[t] <= st.active);
+    // eye and movement breaks start straight away, with no warning
+    const due = ['eye','move'].filter(t => st.next[t] <= st.active);
     if (due.length) {
-      const blocking = due.some(t => t !== 'posture');
-      const blockingSoon = ['move','eye'].some(t => st.next[t] - st.active <= 60);
-      if (!blocking && blockingSoon) { /* posture waits and joins the bigger break */ }
-      else if (blocking && st.sysIdle < 2 && (!st.deferStart || now - st.deferStart < 30000)) {
-        if (!st.deferStart) st.deferStart = now;            // you're typing: wait up to 30 s for a pause
-      } else {
-        st.deferStart = 0;
-        const merged = new Set(due);
-        ORDER.forEach(t => { if (st.next[t] - st.active <= 60) merged.add(t); });
-        triggerBreak([...merged]);
-      }
-    }
-    if (S.waterEvery && st.active >= st.nextBottle) {
-      st.nextBottle = st.active + S.waterEvery * 60;
+      const merged = new Set(due);
+      ['eye','move'].forEach(t => { if (st.next[t] - st.active <= 60) merged.add(t); });
+      triggerBreak([...merged]);
+    } else if (st.next.posture <= st.active) postureNudge();   // posture is only a short pop-up
+    if (S.waterEvery && !st.inBreak && st.active - st.lastSip >= S.waterEvery * 60) {
+      st.lastSip = st.active;                               // no sip logged for a while: one small nudge
       if (T.water < waterGoal()) waterNudge();
     }
   }
@@ -721,7 +704,7 @@ function render() {
   const g = waterGoal();
   $('#waterGoal').textContent = g; $('#waterNow').textContent = T.water;
   $('#waterBar').style.width = Math.min(100, T.water / g * 100) + '%';
-  $('#waterNote').textContent = T.water >= g ? 'Goal reached 🎉' : Math.ceil((g - T.water) / 250) + ' glasses to go';
+  $('#waterNote').textContent = T.water >= g ? 'Goal reached 🎉' : sips(g - T.water) + ' sips to go';
   $('#sBreaks').textContent = T.breaks; $('#sPosture').textContent = T.posture;
   const am = Math.floor(T.active / 60); $('#sActive').textContent = am >= 60 ? Math.floor(am / 60) + 'h ' + (am % 60) + 'm' : am + 'm';
   $('#sStreak').textContent = streak();
@@ -749,8 +732,8 @@ document.addEventListener('click', () => { $('#pauseMenu').hidden = true; });
 $('#focus45').onclick = () => focus(st.focusUntil > Date.now() ? 0 : 45);
 $('#focus90').onclick = () => focus(90);
 $('#breakNow').onclick = () => { unlockAudio(); triggerBreak(['move','eye','posture']); };
-$('#waterAdd').onclick = () => { T.water += 250; saveStats(); render(); };
-$('#waterUndo').onclick = () => { T.water = Math.max(0, T.water - 250); saveStats(); render(); };
+$('#waterAdd').onclick = () => { logSip(); render(); };
+$('#waterUndo').onclick = () => { logSip(-1); render(); };
 $('#homeLink').onclick = e => { e.preventDefault(); window.scrollTo({top:0, behavior:'smooth'}); };
 $('#shareBtn').onclick = async () => {
   try { await navigator.clipboard.writeText(SITE_URL); message('Link copied', 'Send it to anyone who sits at a desk all day.', 4000); }
@@ -777,7 +760,7 @@ function openSetup(first) {
   form.querySelectorAll('[name=focus]').forEach(i => i.checked = p.focus.includes(i.value));
   ['posture','eye','move','eyeSecs'].forEach(k => form[k].value = S[k]);
   form.dim.value = S.dim;
-  ['sound','headsUp','strict','notify','smartPause','quickEscape','launchAtLogin','autoUpdate','trayIcon'].forEach(k => form[k].checked = !!S[k]);
+  ['sound','strict','notify','smartPause','quickEscape','launchAtLogin','autoUpdate','trayIcon'].forEach(k => form[k].checked = !!S[k]);
   form.moveSecs.value = String(S.moveSecs || 0); form.waterEvery.value = String(S.waterEvery);
   form.waterGoal.value = S.waterGoal || ''; form.waterGoal.placeholder = 'Auto: ' + autoWater();
   $('#moveAuto').textContent = 'Auto (' + fmtMin(autoMoveSecs()) + (P ? ' for your age' : '') + ')';
@@ -814,11 +797,11 @@ function autoSave(e) {
   const clamp = (k, lo, hi) => Math.min(hi, Math.max(lo, parseInt(form[k].value, 10) || DEFAULTS[k]));
   const old = {...S};
   S.posture = clamp('posture', 5, 60); S.eye = clamp('eye', 5, 90); S.move = clamp('move', 10, 120); S.eyeSecs = clamp('eyeSecs', 10, 60);
-  S.dim = form.dim.value; S.sound = form.sound.checked; S.headsUp = form.headsUp.checked; S.strict = form.strict.checked;
+  S.dim = form.dim.value; S.sound = form.sound.checked; S.strict = form.strict.checked;
   S.quickEscape = form.quickEscape.checked;
   S.moveSecs = +form.moveSecs.value || 0;
   const wg = parseInt(form.waterGoal.value, 10); S.waterGoal = wg >= 500 && wg <= 5000 ? wg : 0;
-  if (+form.waterEvery.value !== S.waterEvery) { S.waterEvery = +form.waterEvery.value; st.nextBottle = st.active + S.waterEvery * 60; }
+  if (+form.waterEvery.value !== S.waterEvery) { S.waterEvery = +form.waterEvery.value; st.lastSip = st.active; }
   S.notify = form.notify.checked;
   const days = fd.getAll('day').map(Number);
   S.hours = {on:form.hoursOn.checked, start:form.hStart.value || '08:30', end:form.hEnd.value || '17:30', days:days.length ? days : [1,2,3,4,5]};
@@ -931,7 +914,7 @@ $('#updBtn').onclick = () => {
       case 'focus-end': focus(0); break;
       case 'settings': openSetup(!P); break;
       case 'start-fresh': askFresh(); break;
-      case 'toggle-notify': S.notify = !S.notify; store.set('settings', S); if (S.notify) message('Notifications on', 'Posture, heads-up and water pop-ups are back.', 4000); break;
+      case 'toggle-notify': S.notify = !S.notify; store.set('settings', S); if (S.notify) message('Notifications on', 'Posture and water pop-ups are back.', 4000); break;
       case 'toggle-login': S.launchAtLogin = !S.launchAtLogin; store.set('settings', S); R.setLoginItem(S.launchAtLogin); break;
     }
     render();

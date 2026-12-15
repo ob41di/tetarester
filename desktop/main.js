@@ -45,7 +45,7 @@ function createWindow() {
     hideWin();
     if (!toldAboutTray) {
       toldAboutTray = true;
-      showToast({ kind: 'info', title: 'Rester is still running', text: isMac ? 'Find it in your menu bar at the top of the screen.' : 'Find it in your system tray, near the clock.', actions: [], ms: 7000 });
+      showToast({ kind: 'info', title: 'Rester is still running', text: isMac ? 'Find it in your menu bar at the top of the screen.' : 'Find it in your system tray, near the clock.', actions: [], ms: 5000 });
     }
   });
   win.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' }; });

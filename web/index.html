@@ -113,7 +113,8 @@ section{scroll-margin-top:80px}
 .sec-head p{font-size:18px;color:#b9cfcb}
 
 /* eye-break scroll demo */
-.demo{height:260vh;position:relative}
+.demo{height:calc(100vh + 560px);position:relative}
+.demo .stick>*{transform:translateY(var(--drift,0px));will-change:transform}
 .demo .stick{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,2.4vh,28px);padding:clamp(76px,10vh,96px) 0 clamp(14px,2.5vh,28px);overflow:hidden}
 .demo .screen{position:relative;flex:0 0 auto;width:min(980px,100% - 40px,(100vh - 330px) * 16 / 9);min-width:min(300px,100% - 40px);aspect-ratio:16/9;border-radius:22px;border:1px solid var(--line);overflow:hidden;background:#0f1f24}
 .fake-doc{position:absolute;inset:0;padding:clamp(18px,3vw,40px);display:grid;grid-template-columns:200px 1fr;gap:24px}
@@ -134,7 +135,7 @@ section{scroll-margin-top:80px}
 .demo-cap{position:relative;text-align:center;padding:0 20px;flex:0 0 auto}
 .demo-cap h2{font-size:clamp(22px,min(3.4vw,4.6vh),40px)}
 .demo-cap p{color:var(--muted);margin-top:8px}
-.demo-hint{text-align:center;font-size:13px;color:var(--muted);padding:0 20px;flex:0 0 auto}
+.demo-hint{text-align:center;font-size:clamp(16px,1.9vw,21px);font-weight:500;color:var(--text);padding:0 20px;flex:0 0 auto}
 
 /* features */
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
@@ -233,7 +234,7 @@ footer{width:var(--wrap);margin:0 auto;padding:10px 0 40px;display:flex;justify-
             <div class="m-t"><svg viewBox="0 0 70 70"><circle class="tr" cx="35" cy="35" r="29"/><circle id="mr1" cx="35" cy="35" r="29" stroke="#7cc8ff" stroke-linecap="round"/></svg><b id="mt1">17:42</b><span>Eyes</span></div>
             <div class="m-t"><svg viewBox="0 0 70 70"><circle class="tr" cx="35" cy="35" r="29"/><circle id="mr2" cx="35" cy="35" r="29" stroke="#5fe0b6" stroke-linecap="round"/></svg><b id="mt2">27:42</b><span>Move</span></div>
           </div>
-          <div class="m-water"><div class="row"><b>Water</b><span id="mWaterTxt">1,250 of 2,750 ml</span></div><div class="b"><i id="mWater"></i></div></div>
+          <div class="m-water"><div class="row"><b>Water</b><span id="mWaterTxt">50 of 110 sips</span></div><div class="b"><i id="mWater"></i></div></div>
         </div>
         <div class="m-bottle" id="mBottle"><svg viewBox="0 0 40 56"><rect x="14.5" y="4" width="11" height="7" rx="2.5" fill="#7cc8ff"/><path d="M14 12h12v4c5 2 8 6 8 11v19a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6V27c0-5 3-9 8-11z" fill="rgba(124,200,255,.15)" stroke="#7cc8ff" stroke-width="2.5" stroke-linejoin="round"/><path d="M7 34q5-3 10 0t10 0 6 0V46a6 6 0 0 1-6 6H13a6 6 0 0 1-6-6z" fill="#7cc8ff"/></svg></div>
         <div class="m-toast" id="mToast"><div class="ic"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#ffbf75" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4" r="2"/><path d="M12 7v7m0 0-3 7m3-7 3 7M8 10h8"/></svg></div><div><b>Posture check</b><span>Drop your shoulders away from your ears.</span></div></div>
@@ -257,6 +258,7 @@ footer{width:var(--wrap);margin:0 auto;padding:10px 0 40px;display:flex;justify-
             <div class="kicker">Eye break</div>
             <h3>Look 6 metres away</h3>
             <p>Rest your eyes on a window or the far wall.</p>
+            <p>Take 3 slow, deep breaths.</p>
             <div class="ring"><svg viewBox="0 0 100 100"><defs><linearGradient id="g"><stop offset="0" stop-color="#5fe0b6"/><stop offset="1" stop-color="#7cc8ff"/></linearGradient></defs><circle cx="50" cy="50" r="44" stroke="#1a2f35"/><circle id="dimArc" cx="50" cy="50" r="44" stroke="url(#g)" stroke-linecap="round"/></svg><b id="dimNum">20</b></div>
             <p style="font-size:13px;color:#5f7a76">Busy? Click 5 times to lift it.</p>
           </div>
@@ -268,7 +270,7 @@ footer{width:var(--wrap);margin:0 auto;padding:10px 0 40px;display:flex;justify-
 
   <!-- FEATURES -->
   <section class="wrap sec" id="features">
-    <div class="sec-head rv"><div class="kicker">Features</div><h2>Small breaks. Big difference.</h2><p>Everything runs quietly from your tray or menu bar. Rester only steps in when it's time, and never in the middle of a sentence.</p></div>
+    <div class="sec-head rv"><div class="kicker">Features</div><h2>Small breaks. Big difference.</h2><p>Everything runs quietly from your tray or menu bar. Rester only steps in when it's time, and keeps every interruption short.</p></div>
     <div class="grid" id="featGrid"></div>
   </section>
 
@@ -293,7 +295,7 @@ footer{width:var(--wrap);margin:0 auto;padding:10px 0 40px;display:flex;justify-
     <div class="sec-head rv"><div class="kicker">FAQ</div><h2>Good questions</h2></div>
     <div class="faq">
       <details class="rv"><summary>Is it really free?</summary><p>Yes. No ads, no subscriptions, no account. If it helps your day, you can buy me a coffee, but you never have to.</p></details>
-      <details class="rv"><summary>What if I'm in the middle of something important?</summary><p>You get a 10-second heads-up before each break, with a Snooze button. If a break starts while you're typing, Rester waits up to 30 seconds for a pause. And if you really need your screen, click anywhere 5 times to lift the dimmer.</p></details>
+      <details class="rv"><summary>What if I'm in the middle of something important?</summary><p>Eye breaks only last 20 seconds, and posture checks are just a few-second pop-up that never touches your screen. If you really need your screen during a break, click anywhere 5 times to lift the dimmer. You can also start a focus session or pause Rester from the tray.</p></details>
       <details class="rv"><summary>Windows says "Windows protected your PC". Is it safe?</summary><p>That warning appears for new apps that haven't bought a code-signing certificate yet. Click <b>More info → Run anyway</b>. On a Mac, right-click the app and choose <b>Open</b> the first time.</p></details>
       <details class="rv"><summary>Where is my data stored?</summary><p>Only on your computer. Your name, age bracket, weight and stats never leave your device, and there's no server to send them to.</p></details>
       <details class="rv"><summary>Will it bother me in meetings or after work?</summary><p>Pause it for 30 minutes, an hour or until tomorrow from the tray. Or set work hours so it only runs when you're working. It also pauses itself when you lock your screen.</p></details>
@@ -357,11 +359,11 @@ const ICON = {
 };
 const svg = (k, c) => `<svg viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
 const FEATURES = [
-  ['eye','#7cc8ff','20-20-20 eye breaks','Every 20 minutes, every monitor dims to 10% or goes black for 20 seconds while you look into the distance.'],
-  ['posture','#ffbf75','Posture nudges','A quiet corner pop-up every 10 minutes with one simple fix, like dropping your shoulders or sitting back.'],
-  ['move','#5fe0b6','Movement breaks','Every 30 minutes, a short exercise picked for your age and for whatever is bothering you.'],
-  ['water','#7cc8ff','A little water bottle','Every 15 minutes a tiny bottle pops up. Tap it to log a glass. No words, no fuss.'],
-  ['bell','#b9a4ff','Never mid-sentence','A 10-second heads-up before each break. If you\'re typing, it waits for a pause.'],
+  ['eye','#7cc8ff','20-20-20 eye breaks','Every 20 minutes, every monitor dims to 10% or goes black for 20 seconds while you look into the distance and take 3 deep breaths.'],
+  ['posture','#ffbf75','Posture nudges','A few-second pop-up in the corner every 10 minutes with one simple fix, like dropping your shoulders. Your screen stays as it is.'],
+  ['move','#5fe0b6','Movement breaks','Every 30 minutes, the screen dims and shows you a short exercise picked for your age and for whatever is bothering you.'],
+  ['water','#7cc8ff','A sip at a time','Log water one sip at a time. If you haven\'t had a sip in 30 minutes, a tiny bottle pops up. Tap it to log one.'],
+  ['bell','#b9a4ff','Short and sweet','Pop-ups disappear after a few seconds, and breaks start straight away so they\'re over sooner.'],
   ['pause','#ffbf75','Smart pause','Lock your screen or step away and the timers pause. Time away counts as a break.'],
   ['focus','#ff9fb4','Focus mode and work hours','Hold breaks for 45 or 90 minutes of deep work, and keep Rester quiet outside work hours.'],
   ['tray','#5fe0b6','Lives in your tray','Countdown, pause and quick switches right next to the clock. Starts with your computer.'],
@@ -398,27 +400,28 @@ function drawMock() {
 }
 drawMock();
 setInterval(() => { left = left.map((l, i) => l <= 0 ? totals[i] : l - 1); drawMock(); }, 1000);
-let water = 1250;
+let water = 50;
 const cycle = () => {
   $('#mToast').classList.add('on');
   setTimeout(() => $('#mToast').classList.remove('on'), 3600);
   setTimeout(() => $('#mBottle').classList.add('on'), 4600);
-  setTimeout(() => { $('#mBottle').classList.remove('on'); water = water >= 2500 ? 1000 : water + 250;
-    $('#mWater').style.width = (water / 2750 * 100) + '%'; $('#mWaterTxt').textContent = water.toLocaleString() + ' of 2,750 ml'; }, 7600);
+  setTimeout(() => { $('#mBottle').classList.remove('on'); water = water >= 100 ? 40 : water + 1;
+    $('#mWater').style.width = (water / 110 * 100) + '%'; $('#mWaterTxt').textContent = water + ' of 110 sips'; }, 7600);
 };
 setTimeout(cycle, 1500); setInterval(cycle, 10000);
 
 /* ---- eye-break scroll demo ---- */
-const demo = $('#demo'), dim = $('#dim'), dimIn = $('#dimIn'), cap = $('#demoCap'), arc = $('#dimArc'), num = $('#dimNum');
+const demo = $('#demo'), stick = demo.querySelector('.stick'), dim = $('#dim'), dimIn = $('#dimIn'), arc = $('#dimArc'), num = $('#dimNum');
 const AC = 2 * Math.PI * 44; arc.style.strokeDasharray = AC;
 function onScroll() {
   $('#top').classList.toggle('scrolled', scrollY > 10);
   const r = demo.getBoundingClientRect(), span = r.height - innerHeight;
   const p = Math.min(1, Math.max(0, -r.top / span));            // 0 → 1 through the demo
-  const t = Math.min(1, p / .75);                                 // countdown 20 → 0
+  stick.style.setProperty('--drift', (-70 * p).toFixed(1) + 'px'); // keeps the page visibly moving
+  const t = Math.min(1, p / .8);                                  // countdown 20 → 0, about 4-5 seconds per wheel notch
   num.textContent = Math.max(0, Math.ceil(20 * (1 - t)));
   arc.style.strokeDashoffset = AC * t;
-  const lift = Math.min(1, Math.max(0, (p - .78) / .17));         // then the break lifts
+  const lift = Math.min(1, Math.max(0, (p - .8) / .15));         // then the break lifts
   dim.style.opacity = (.9 * (1 - lift)).toFixed(3);
   dimIn.style.opacity = 1 - lift;
 }
