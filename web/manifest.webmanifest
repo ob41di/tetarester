@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "TETA Rester",
+  "short_name": "Rester",
+  "description": "Eye, posture and movement breaks for people who sit at a computer all day.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0d1a1e",
+  "theme_color": "#0d1a1e",
+  "categories": ["health", "lifestyle", "productivity"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

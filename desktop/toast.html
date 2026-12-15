@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Rester</title>
+<style>
+html,body{margin:0;background:transparent;overflow:hidden;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;user-select:none;cursor:default;color:#e7f2ef}
+#wrap{display:inline-block;padding:10px}
+.t{position:relative;width:380px;box-sizing:border-box;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start;padding:14px 14px 16px;border-radius:18px;background:linear-gradient(180deg,#1b343b,#15282e);border:1px solid rgba(255,255,255,.07);box-shadow:0 8px 22px rgba(0,0,0,.35);overflow:hidden;animation:pop .45s cubic-bezier(.2,.9,.3,1.2)}
+.ico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 16%,transparent)}
+.ico svg{width:22px;height:22px}
+.body{display:grid;gap:3px;min-width:0;padding-top:1px}
+b{font-size:15px}
+p{margin:0;color:#b9cfcb;font-size:14px;line-height:1.4}
+.acts{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.acts:empty{display:none}
+button.a{font:inherit;font-size:14px;font-weight:600;border-radius:999px;padding:6px 13px;border:1px solid #24414a;background:transparent;color:#e7f2ef;cursor:pointer}
+button.a:hover{border-color:#356068}
+button.a.primary{background:#5fe0b6;color:#08201a;border-color:transparent;box-shadow:0 3px 0 #2c8f6f}
+.x{background:none;border:0;color:#6f8c88;font-size:15px;cursor:pointer;padding:2px 4px;border-radius:8px;line-height:1}
+.x:hover{color:#e7f2ef;background:rgba(255,255,255,.06)}
+.life{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--c);opacity:.55;transform-origin:left}
+@keyframes life{to{transform:scaleX(0)}}
+@keyframes pop{from{transform:translateY(18px) scale(.97);opacity:0}}
+/* water bottle: no words */
+.bottle{width:68px;height:68px;box-sizing:border-box;border-radius:22px;border:1px solid rgba(255,255,255,.08);background:linear-gradient(180deg,#1b343b,#15282e);box-shadow:0 8px 20px rgba(0,0,0,.35);display:grid;place-items:center;cursor:pointer;padding:0;animation:pop .45s cubic-bezier(.2,.9,.3,1.2)}
+.bottle:hover{border-color:rgba(124,200,255,.5)}
+.bottle svg{width:30px;height:42px;animation:bob 2.6s ease-in-out infinite}
+.water{transition:transform .6s ease}
+.bottle.done .water{transform:translateY(-20px)}
+@keyframes bob{50%{transform:translateY(-3px) rotate(-3deg)}}
+[hidden]{display:none!important}
+</style></head>
+<body>
+<div id="wrap"></div>
+<script>
+const COLORS = {posture:'#ffbf75', eye:'#7cc8ff', move:'#5fe0b6', water:'#7cc8ff', info:'#5fe0b6', update:'#5fe0b6'};
+const ICONS = {
+  posture:'<svg viewBox="0 0 24 24" fill="none" stroke="#ffbf75" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4" r="2"/><path d="M12 7v7m0 0-3 7m3-7 3 7M8 10h8"/></svg>',
+  eye:'<svg viewBox="0 0 24 24" fill="none" stroke="#7cc8ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>',
+  move:'<svg viewBox="0 0 24 24" fill="none" stroke="#5fe0b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="4" r="2"/><path d="m9 21 2-6 3 2v4M7 12l3-4 4 1 2 3 3 1M11 15l1-6"/></svg>',
+  info:'<svg viewBox="0 0 24 24" fill="none" stroke="#5fe0b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+  update:'<svg viewBox="0 0 24 24" fill="none" stroke="#5fe0b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>'
+};
+const BOTTLE = '<svg viewBox="0 0 40 56" aria-hidden="true"><defs><clipPath id="c"><path d="M14 12h12v4c5 2 8 6 8 11v19a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6V27c0-5 3-9 8-11z"/></clipPath></defs><rect x="14.5" y="4" width="11" height="7" rx="2.5" fill="#7cc8ff"/><g clip-path="url(#c)"><rect width="40" height="56" fill="rgba(124,200,255,.12)"/><g class="water"><path d="M0 34q5-3 10 0t10 0 10 0 10 0V60H0z" fill="#7cc8ff"/></g></g><path d="M14 12h12v4c5 2 8 6 8 11v19a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6V27c0-5 3-9 8-11z" fill="none" stroke="#7cc8ff" stroke-width="2.5" stroke-linejoin="round"/></svg>';
+const esc = s => String(s || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const wrap = document.getElementById('wrap');
+const report = () => requestAnimationFrame(() => { const r = wrap.getBoundingClientRect(); window.popup.size({w:r.width, h:r.height}); });
+
+window.popup.onData(d => {
+  if (d.kind === 'water') {
+    wrap.innerHTML = `<button class="bottle" id="b" aria-label="Log a glass of water">${BOTTLE}</button>`;
+    const b = document.getElementById('b');
+    b.onclick = () => { if (b.classList.contains('done')) return; b.classList.add('done'); setTimeout(() => window.popup.click('water'), 700); };
+    report(); return;
+  }
+  const k = COLORS[d.kind] ? d.kind : 'info';
+  wrap.innerHTML = `<div class="t" style="--c:${COLORS[k]}">
+    <div class="ico">${ICONS[k] || ICONS.info}</div>
+    <div class="body"><b>${esc(d.title)}</b>${d.text ? `<p>${esc(d.text)}</p>` : ''}<div class="acts" id="acts"></div></div>
+    <button class="x" id="x" aria-label="Dismiss">✕</button>
+    ${d.ms ? `<i class="life" style="animation:life ${d.ms / 1000}s linear forwards"></i>` : ''}</div>`;
+  (d.actions || []).forEach(a => {
+    const btn = document.createElement('button'); btn.className = 'a' + (a.primary ? ' primary' : ''); btn.textContent = a.label;
+    btn.onclick = () => window.popup.click(a.id); document.getElementById('acts').appendChild(btn);
+  });
+  document.getElementById('x').onclick = () => window.popup.click('ok');
+  report();
+});
+</script>
+</body></html>

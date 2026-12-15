@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Break</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#e7f2ef;user-select:none;cursor:default}
+.shade{position:fixed;inset:0;background:rgba(0,0,0,.9);opacity:0;transition:opacity 1.2s ease;display:grid;place-items:center;text-align:center;padding:24px}
+.shade.black{background:#000}
+.shade.on{opacity:1}
+.inner{max-width:600px;display:grid;justify-items:center;gap:12px}
+.black .inner{opacity:.75}
+.kicker{text-transform:uppercase;letter-spacing:.14em;font-size:13px;color:#5fe0b6;font-weight:700}
+h1{margin:0;font-size:38px;letter-spacing:-.01em}
+p{margin:0;color:#b9cfcb;font-size:18px;line-height:1.45}
+.extra{font-size:15px;color:#8eaaa5}
+.ring{position:relative;width:190px;height:190px;margin:12px 0}
+.ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:6}
+.track{stroke:#1a2f35}.arc{stroke:url(#g);stroke-linecap:round;transition:stroke-dashoffset .9s linear}
+.breath{position:absolute;inset:40px;border-radius:50%;background:radial-gradient(circle,rgba(95,224,182,.35),rgba(124,200,255,.06));animation:b 8s ease-in-out infinite}
+@keyframes b{0%,100%{transform:scale(.7)}50%{transform:scale(1.12)}}
+.count{position:absolute;inset:0;display:grid;place-items:center;font-size:44px;font-weight:700;font-variant-numeric:tabular-nums}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+button{font:inherit;font-weight:600;border-radius:999px;padding:10px 18px;border:1px solid #24414a;background:transparent;color:#e7f2ef;cursor:pointer}
+button:hover{border-color:#356068}
+button.primary{background:#5fe0b6;color:#08201a;border-color:transparent;box-shadow:0 4px 0 #2c8f6f}
+.hint{font-size:13px;color:#5f7a76;margin-top:6px}
+[hidden]{display:none!important}
+</style></head>
+<body>
+<div class="shade" id="shade">
+  <div class="inner" id="inner" hidden>
+    <div class="kicker" id="kicker"></div>
+    <h1 id="title"></h1>
+    <p id="text"></p>
+    <div class="ring"><div class="breath"></div>
+      <svg viewBox="0 0 190 190"><defs><linearGradient id="g"><stop offset="0" stop-color="#5fe0b6"/><stop offset="1" stop-color="#7cc8ff"/></linearGradient></defs>
+        <circle class="track" cx="95" cy="95" r="88"/><circle class="arc" id="arc" cx="95" cy="95" r="88"/></svg>
+      <div class="count" id="count"></div></div>
+    <p class="extra" id="extra"></p>
+    <div class="acts">
+      <button id="snooze">Snooze 2 min</button>
+      <button id="skip">Skip</button>
+      <button id="done" class="primary">I'm back</button>
+    </div>
+    <div class="hint" id="hint">Esc snoozes</div>
+  </div>
+</div>
+<script>
+const $ = s => document.querySelector(s);
+let D = null, ended = false;
+const end = how => { if (ended) return; ended = true; window.popup.end(how); };
+window.popup.onData(d => {
+  D = d;
+  $('#shade').classList.toggle('black', d.dim === 'black');
+  requestAnimationFrame(() => $('#shade').classList.add('on'));
+  if (!d.main) return;                         // other monitors: just dim
+  $('#inner').hidden = false;
+  $('#kicker').textContent = d.kicker; $('#title').textContent = d.title; $('#text').textContent = d.text;
+  $('#extra').textContent = d.extra || ''; $('#extra').hidden = !d.extra;
+  $('#skip').hidden = !d.canSkip; $('#snooze').hidden = !d.canSnooze; $('#hint').hidden = !d.canSnooze;
+  $('#done').hidden = d.kind !== 'move';
+  tick(); setInterval(tick, 250);
+});
+function tick() {
+  const left = Math.max(0, Math.ceil((D.ends - Date.now()) / 1000));
+  $('#count').textContent = left;
+  const C = 2 * Math.PI * 88; $('#arc').style.strokeDasharray = C; $('#arc').style.strokeDashoffset = C * (1 - left / D.total);
+  if (left <= 0) end('done');
+}
+$('#snooze').onclick = () => end('snooze');
+$('#skip').onclick = () => end('skip');
+$('#done').onclick = () => end('done');
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && D && D.canSnooze) end('snooze'); });
+</script>
+</body></html>

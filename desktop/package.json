@@ -1,0 +1,33 @@
+{
+  "name": "teta-rester",
+  "productName": "TETA Rester",
+  "version": "1.0.0",
+  "description": "Eye, posture and movement breaks for people who sit at a computer all day.",
+  "author": "TETA",
+  "license": "UNLICENSED",
+  "main": "main.js",
+  "scripts": {
+    "sync": "node -e \"require('fs').cpSync('../web','app',{recursive:true})\"",
+    "prestart": "npm run sync",
+    "start": "electron .",
+    "predist": "npm run sync",
+    "dist": "electron-builder --publish never"
+  },
+  "dependencies": {
+    "electron-updater": "^6.3.0"
+  },
+  "devDependencies": {
+    "electron": "^37.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "au.teta.rester",
+    "productName": "TETA Rester",
+    "files": ["main.js", "preload.js", "popup-preload.js", "overlay.html", "toast.html", "app/**", "build/icon.png", "build/tray*.png"],
+    "directories": { "output": "dist", "buildResources": "build" },
+    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }], "icon": "build/icon.png" },
+    "nsis": { "oneClick": true, "perMachine": false, "runAfterFinish": true, "artifactName": "TETA-Rester-Setup-${version}.${ext}" },
+    "mac": { "target": [{ "target": "dmg", "arch": ["universal"] }, { "target": "zip", "arch": ["universal"] }], "icon": "build/icon.png", "category": "public.app-category.healthcare-fitness", "artifactName": "TETA-Rester-${version}-mac.${ext}" },
+    "linux": { "target": ["AppImage"], "category": "Utility", "artifactName": "TETA-Rester-${version}.${ext}" }
+  }
+}
